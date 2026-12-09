@@ -10,6 +10,8 @@ import { createMiner } from "./mining/createMiner";
 import { createComputeAgent } from "./agent/createComputeAgent";
 import { createDCPWorker } from "./compute/createDCPWorker";
 import { createHeartbeat } from "./livekeep/createHeartbeat";
+import { createTaskManager } from "./taskmanager/createTaskManager";
+import appConfig from "./config.json";
 
 const HEARTBEAT_MS = 10000;
 const DCP_QUIET_MS = 5000;
@@ -65,6 +67,11 @@ export default function App() {
   // Activity log
   const [log, setLog] = useState([]);
 
+  // Task Manager (compute mode: mining | llm | idle | hybrid)
+  const [computeMode, setComputeMode] = useState("idle");
+  const [allocation, setAllocation] = useState(null);
+  const [tmStatus, setTmStatus] = useState(null);
+
   // -------------------------
   // REFS
   // -------------------------
@@ -86,6 +93,13 @@ export default function App() {
   const milestoneRef = useRef({});
   const lastDcpActivityRef = useRef(0);
   const resumeTimerRef = useRef(null);
+
+  // Set by the Task Manager's resource arbiter
+  const miningAllowedRef = useRef(true);
+  const miningThreadsRef = useRef(1);
+  const taskManagerRef = useRef(null);
+  const taskManagerErrorRef = useRef(null);
+  const appHooksRef = useRef({});
 
   // -------------------------
   // HELPERS
@@ -134,7 +148,8 @@ export default function App() {
 
     minerOnRef,
     hashrateRef,
-    hashrateKnownRef
+    hashrateKnownRef,
+    miningThreadsRef
   });
 
   // -------------------------
@@ -156,6 +171,7 @@ export default function App() {
     lastDcpActivityRef,
     resumeTimerRef,
     pivotQueueRef,
+    miningAllowedRef,
 
     setActiveTask,
     setMinerStatus,
@@ -233,6 +249,10 @@ export default function App() {
         clearTimeout(resumeTimerRef.current);
         resumeTimerRef.current = null;
       }
+
+      if (taskManagerRef.current) {
+        taskManagerRef.current.stop();
+      }
     };
   }, []);
 
@@ -240,13 +260,10 @@ export default function App() {
   // COMBINED START / STOP
   // -------------------------
 
-  const startAll = async () => {
-    if (modeRef.current !== "idle") return;
+  // These two start/stop the existing Miner + DCP backend.
+  // The Task Manager calls them through applyMode() below.
 
-    changeMode("starting");
-    addLog("Starting Blockhive compute…", "info");
-
-    // Start the DCP worker first
+  const safeStartWorker = async () => {
     try {
       await startWorker();
     } catch (error) {
@@ -263,24 +280,44 @@ export default function App() {
         "error"
       );
     }
+  };
 
-    // Mine only if no DCP slices are pending
-    if (pendingSlicesRef.current === 0) {
-      try {
-        startMiner();
-      } catch (error) {
-        console.error("Failed to start miner:", error);
+  const safeStartMiner = () => {
+    try {
+      startMiner();
+    } catch (error) {
+      console.error("Failed to start miner:", error);
 
-        setMinerStatus("Failed");
+      setMinerStatus("Failed");
 
-        addLog(
-          `Failed to start miner: ${error?.message || error}`,
-          "error"
-        );
+      addLog(
+        `Failed to start miner: ${error?.message || error}`,
+        "error"
+      );
+    }
+  };
+
+  const startCompute = async (nextComputeMode) => {
+    if (modeRef.current !== "idle") return;
+
+    changeMode("starting");
+    addLog("Starting Blockhive compute…", "info");
+
+    // Miner + DCP worker only run when this mode gives mining threads
+    if (miningAllowedRef.current) {
+      // Start the DCP worker first
+      await safeStartWorker();
+
+      // Mine only if no DCP slices are pending
+      if (pendingSlicesRef.current === 0) {
+        safeStartMiner();
       }
+    } else {
+      setMinerStatus(`Paused (${nextComputeMode} mode)`);
+      setActiveTask(nextComputeMode);
     }
 
-    if (minerOnRef.current || workerOnRef.current) {
+    if (minerOnRef.current || workerOnRef.current || !miningAllowedRef.current) {
       changeMode("running");
       startHeartbeat();
     } else {
@@ -289,7 +326,7 @@ export default function App() {
     }
   };
 
-  const stopAll = async () => {
+  const stopCompute = async () => {
     if (modeRef.current !== "running") return;
 
     changeMode("stopping");
@@ -329,6 +366,134 @@ export default function App() {
     addLog("All compute stopped", "info");
   };
 
+  // Moves the running Miner/DCP backend to match a new mode + allocation
+  const applyMode = async (next, prev, alloc, { allocationChanged }) => {
+    const threadsChanged = miningThreadsRef.current !== alloc.miningThreads;
+    miningAllowedRef.current = alloc.miningThreads > 0;
+    miningThreadsRef.current = Math.max(1, alloc.miningThreads);
+
+    setComputeMode(next);
+    setAllocation(alloc);
+
+    if (next === "idle") {
+      await stopCompute();
+      return;
+    }
+
+    if (modeRef.current === "idle") {
+      await startCompute(next);
+      return;
+    }
+
+    // Already running: adjust what's on
+    if (!miningAllowedRef.current) {
+      await queuePivot(async () => {
+        await stopMiner(`Mining paused (${next} mode)`);
+        setMinerStatus(`Paused (${next} mode)`);
+        setActiveTask(next);
+      });
+      if (workerOnRef.current) await stopWorker();
+      return;
+    }
+
+    if (!workerOnRef.current) await safeStartWorker();
+
+    await queuePivot(async () => {
+      if (minerOnRef.current && threadsChanged && allocationChanged) {
+        await stopMiner(`Restarting miner with ${alloc.miningThreads} thread(s)`);
+      }
+      if (!minerOnRef.current && pendingSlicesRef.current === 0) {
+        safeStartMiner();
+      }
+    });
+  };
+
+  // Refreshed every render so the long-lived Task Manager calls current closures
+  appHooksRef.current = {
+    applyMode,
+    onStateChange: (status) => setTmStatus(status),
+    getMiningStats: () => ({
+      active: minerOnRef.current,
+      hashrateKHs: hashrateKnownRef.current ? hashrateRef.current : null,
+      dcpWorkerOn: workerOnRef.current,
+      dcpPendingSlices: pendingSlicesRef.current
+    })
+  };
+
+  if (!taskManagerRef.current && !taskManagerErrorRef.current) {
+    try {
+      taskManagerRef.current = createTaskManager({
+        rawConfig: appConfig,
+        hooks: {
+          applyMode: (...args) => appHooksRef.current.applyMode(...args),
+          getMiningStats: () => appHooksRef.current.getMiningStats(),
+          onStateChange: (status) => appHooksRef.current.onStateChange(status),
+          log: (message, type) => addLog(message, type)
+        }
+      });
+    } catch (error) {
+      // Logged on Start. Calling setState here (during render) would loop.
+      console.error(error);
+      taskManagerErrorRef.current = error.message;
+    }
+  }
+
+  // Show the Task Manager's initial state, and expose it in the browser console
+  // as window.blockhive for experiments (e.g. blockhive.getStatus()).
+  useEffect(() => {
+    const tm = taskManagerRef.current;
+    if (!tm) return;
+    setTmStatus(tm.getStatus());
+    window.blockhive = tm;
+    return () => {
+      if (window.blockhive === tm) delete window.blockhive;
+    };
+  }, []);
+
+  const testJobCounterRef = useRef(0);
+
+  const handleSetMode = (next) => {
+    if (taskManagerRef.current) taskManagerRef.current.setMode(next, "local", "mode button");
+  };
+
+  const handleSubmitTestJob = (priority) => {
+    const tm = taskManagerRef.current;
+    if (!tm) return;
+    testJobCounterRef.current += 1;
+    const jobId = `test-${testJobCounterRef.current}`;
+    const r = tm.submitJob({
+      jobId,
+      type: "llm",
+      modelId: "demo-echo",
+      input: { prompt: "Say something about Blockhive" },
+      params: { maxTokens: 150 },
+      priority,
+      timeoutMs: 60000
+    });
+    if (!r.ok) addLog(`Test job rejected: ${r.error.message}${r.data ? ` (${JSON.stringify(r.data)})` : ""}`, "error");
+  };
+
+  // -------------------------
+  // USER START / STOP
+  // -------------------------
+
+  const startAll = async () => {
+    if (modeRef.current !== "idle") return;
+    if (!taskManagerRef.current) {
+      addLog(
+        `Task Manager failed to load — ${taskManagerErrorRef.current || "check config.json"}`,
+        "error"
+      );
+      return;
+    }
+    await taskManagerRef.current.start();
+  };
+
+  const stopAll = async () => {
+    if (modeRef.current !== "running") return;
+    await taskManagerRef.current.stop();
+  };
+
   // -------------------------
   // DISPLAY
   // -------------------------
@@ -347,6 +512,11 @@ export default function App() {
         <ComputePanel
           mode={mode}
           activeTask={activeTask}
+          computeMode={computeMode}
+          allocation={allocation}
+          tmStatus={tmStatus}
+          onSetMode={handleSetMode}
+          onSubmitTestJob={handleSubmitTestJob}
 
           minerStatus={minerStatus}
           hashrate={hashrate}

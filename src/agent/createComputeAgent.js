@@ -10,6 +10,7 @@ export function createComputeAgent({
   lastDcpActivityRef,
   resumeTimerRef,
   pivotQueueRef,
+  miningAllowedRef, // false when the Task Manager's mode gives mining 0 threads
 
   setActiveTask,
   setMinerStatus,
@@ -52,6 +53,7 @@ export function createComputeAgent({
       }
 
       if (modeRef.current !== "running") return;
+      if (miningAllowedRef && !miningAllowedRef.current) return;
       if (pendingSlicesRef.current > 0) return;
       if (minerOnRef.current) return;
 

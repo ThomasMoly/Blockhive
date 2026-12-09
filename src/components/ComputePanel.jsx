@@ -5,10 +5,16 @@ import CurrentJob from "./CurrentJob";
 import PayoutStats from "./PayoutStats";
 import ActivityLog from "./ActivityLog";
 import ComputeControls from "./ComputeControls";
+import TaskManagerPanel from "./TaskManagerPanel";
 
 export default function ComputePanel({
   mode,
   activeTask,
+  computeMode,
+  allocation,
+  tmStatus,
+  onSetMode,
+  onSubmitTestJob,
   minerStatus,
   hashrate,
   hashrateKnown,
@@ -41,6 +47,8 @@ export default function ComputePanel({
       ? "MINING · SEARCHING FOR DCP JOBS"
       : activeTask === "switching"
       ? "SWITCHING…"
+      : activeTask === "llm"
+      ? "LLM MODE · MINING PAUSED"
       : mode.toUpperCase();
 
   const panelMode = isIdle
@@ -80,6 +88,18 @@ export default function ComputePanel({
         <span>STATUS: {nowDoing}</span>
       </div>
 
+      {/* TASK MANAGER MODE + THREAD SPLIT */}
+      {!isIdle && computeMode && computeMode !== "idle" && (
+        <div className="mining-status">
+          <span>
+            MODE: {computeMode.toUpperCase()}
+            {allocation
+              ? ` · MINING ${allocation.miningThreads} THR · AI ${allocation.aiThreads} THR`
+              : ""}
+          </span>
+        </div>
+      )}
+
       {/* MINER + WORKER INFO */}
       <div className="compute-grid">
         <MinerStats
@@ -98,6 +118,14 @@ export default function ComputePanel({
           slicesCompleted={slicesCompleted}
         />
       </div>
+
+      {/* TASK MANAGER */}
+      <TaskManagerPanel
+        status={tmStatus}
+        isRunning={isRunning}
+        onSetMode={onSetMode}
+        onSubmitTestJob={onSubmitTestJob}
+      />
 
       {/* CURRENT DCP JOB */}
       <CurrentJob

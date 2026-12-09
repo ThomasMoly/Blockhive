@@ -1,0 +1,51 @@
+{
+  "$schemaVersion": 1,
+
+  "taskManager": {
+    "defaultMode": "mining",
+    "allowRemoteModeChange": true,
+    "statusIntervalMs": 15000,
+    "maxQueuedJobs": 32
+  },
+
+  "controlChannel": {
+    "enabled": false,
+    "transport": "websocket",
+    "url": "wss://pool.example.com/blockhive/tasks",
+    "httpBaseUrl": "https://pool.example.com/blockhive/tasks",
+    "httpPollMs": 5000,
+    "reconnectBaseMs": 1000,
+    "reconnectMaxMs": 30000,
+    "clientId": "auto"
+  },
+
+  "resources": {
+    "totalThreads": "auto",
+    "reserveThreads": 1,
+    "memoryBudgetMB": "auto",
+    "memoryFraction": 0.5,
+    "affinity": "none",
+    "modes": {
+      "mining": { "miningShare": 1.0, "aiShare": 0.0 },
+      "llm":    { "miningShare": 0.0, "aiShare": 1.0 },
+      "hybrid": { "miningShare": 0.5, "aiShare": 0.5 },
+      "idle":   { "miningShare": 0.0, "aiShare": 0.0 }
+    },
+    "minMiningThreads": 1,
+    "minAiThreads": 1
+  },
+
+  "llm": {
+    "enabled": true,
+    "backend": "demo",
+    "maxConcurrentJobs": 1,
+    "defaultTimeoutMs": 120000,
+    "maxTimeoutMs": 600000,
+    "allowedModels": [],
+    "defaultParams": {
+      "maxTokens": 256,
+      "temperature": 0.7,
+      "topP": 0.95
+    }
+  }
+}

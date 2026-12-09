@@ -666,3 +666,73 @@ body {
   font-size: 18px;
   font-weight: 700;
 }
+
+/* Slices that report "alive" but no percentage */
+.progress-fill.indeterminate {
+  width: 35%;
+  animation: slice-indeterminate 1.6s ease-in-out infinite;
+}
+
+@keyframes slice-indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(290%); }
+}
+
+.slice-meta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.slice-meta.stale {
+  color: #f59e0b;
+}
+
+/* Task Manager panel */
+.tm-panel { margin-bottom: 16px; }
+
+.tm-modes, .tm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.tm-mode-btn {
+  background: transparent;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tm-mode-btn.active {
+  background: #38bdf8;
+  color: #0b0f14;
+}
+
+.tm-mode-btn:disabled { cursor: default; opacity: 0.5; }
+.tm-mode-btn.active:disabled { opacity: 1; }
+
+.tm-split {
+  display: flex;
+  gap: 3px;
+  margin: 4px 0;
+}
+
+.tm-core {
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tm-core.mine { background: #22c55e; }
+.tm-core.ai { background: #a855f7; }
+
+.tm-result.completed { color: #22c55e; }
+.tm-result.cancelled, .tm-result.timeout { color: #f59e0b; }
+.tm-result.failed, .tm-result.rejected { color: #ef4444; }

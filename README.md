@@ -36,6 +36,14 @@ npm start
 
 Configure your mining pool and wallet address before starting the miner.
 
+## Task Manager (Phase 1)
+
+A Task Manager now sits above the miner and DCP worker. It switches between `mining`, `llm`, `hybrid` and `idle` modes, splits CPU threads between mining and AI workers, and can take mode commands and LLM jobs from the pool over a secondary WebSocket/HTTP channel (off by default).
+
+- Settings: `src/config.json`
+- Design and protocol spec: [`docs/phase1-task-manager.md`](docs/phase1-task-manager.md)
+- Tests: `npm test -- taskmanager`
+
 ## Future Development
 
 - CPU resource allocation and thread management.

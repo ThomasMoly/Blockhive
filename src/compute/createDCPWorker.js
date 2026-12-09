@@ -131,15 +131,39 @@ export function createDCPWorker({
           const pct = Number(raw);
           const value = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : null;
   
-          setSliceProgress((prev) => ({ ...prev, [sandboxId]: value }));
-          lastDcpActivityRef.current = Date.now();
+          const now = Date.now();
+          setSliceProgress((prev) => {
+            const old = prev[sandboxId];
+            return {
+              ...prev,
+              [sandboxId]: {
+                pct: value,
+                startedAt: old?.startedAt ?? now,
+                lastUpdate: now,
+                updates: (old?.updates ?? 0) + 1
+              }
+            };
+          });
+          lastDcpActivityRef.current = now;
   
           // DCP is computing -> make sure the miner is off
           if (minerOnRef.current && modeRef.current === "running") {
             pivotToDCP();
           }
   
-          if (value === null) return;
+          // progress() called with no number = "still alive", no percentage.
+          // BOINC-style jobs often do this for the whole slice.
+          if (value === null) {
+            const key = `${sandboxId}:indeterminate`;
+            if (!milestoneRef.current[key]) {
+              milestoneRef.current[key] = true;
+              addLog(
+                `Slice ${sandboxId} is running — this job doesn't report a percentage, so it will show elapsed time until it finishes`,
+                "job"
+              );
+            }
+            return;
+          }
   
           // Log every 25% so the feed isn't flooded
           const last = milestoneRef.current[sandboxId] ?? 0;
