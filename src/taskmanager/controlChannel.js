@@ -18,7 +18,7 @@ export function createControlChannel({
   onClose = () => {},
   log = () => {},
   WebSocketImpl = typeof WebSocket !== "undefined" ? WebSocket : null,
-  fetchImpl = typeof fetch !== "undefined" ? fetch.bind(globalThis) : null
+  fetchImpl = typeof fetch !== "undefined" ? (...args) => fetch(...args) : null
 }) {
   let ws = null;
   let open = false;

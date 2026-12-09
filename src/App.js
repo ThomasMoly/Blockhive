@@ -5,6 +5,7 @@ import Tutorial from "./Tutorial";
 
 import HeroSection from "./components/HeroSection";
 import ComputePanel from "./components/ComputePanel";
+import NetworkInfo from "./components/NetworkInfo";
 
 import { createMiner } from "./mining/createMiner";
 import { createComputeAgent } from "./agent/createComputeAgent";
@@ -503,49 +504,52 @@ export default function App() {
   }
 
   return (
-    <main className="homepage">
-      <div className="hero-container">
-        <HeroSection
-          onSetupWallet={() => setView("tutorial")}
-        />
+    <>
+      <main className="homepage">
+        <div className="hero-container">
+          <HeroSection
+            onSetupWallet={() => setView("tutorial")}
+          />
 
-        <ComputePanel
-          mode={mode}
-          activeTask={activeTask}
-          computeMode={computeMode}
-          allocation={allocation}
-          tmStatus={tmStatus}
-          onSetMode={handleSetMode}
-          onSubmitTestJob={handleSubmitTestJob}
+          <ComputePanel
+            mode={mode}
+            activeTask={activeTask}
+            computeMode={computeMode}
+            allocation={allocation}
+            tmStatus={tmStatus}
+            onSetMode={handleSetMode}
+            onSubmitTestJob={handleSubmitTestJob}
 
-          minerStatus={minerStatus}
-          hashrate={hashrate}
-          hashrateKnown={hashrateKnown}
-          sharesFound={sharesFound}
-          lastShareTime={lastShareTime}
-          minerOn={minerOnRef.current}
+            minerStatus={minerStatus}
+            hashrate={hashrate}
+            hashrateKnown={hashrateKnown}
+            sharesFound={sharesFound}
+            lastShareTime={lastShareTime}
+            minerOn={minerOnRef.current}
 
-          workerStatus={workerStatus}
-          workerActivity={workerActivity}
-          jobsFound={jobsFound}
-          slicesCompleted={slicesCompleted}
+            workerStatus={workerStatus}
+            workerActivity={workerActivity}
+            jobsFound={jobsFound}
+            slicesCompleted={slicesCompleted}
 
-          currentJob={currentJob}
-          sliceProgress={sliceProgress}
+            currentJob={currentJob}
+            sliceProgress={sliceProgress}
 
-          totalEarned={totalEarned}
-          lastPayout={lastPayout}
-          payoutCount={payoutCount}
+            totalEarned={totalEarned}
+            lastPayout={lastPayout}
+            payoutCount={payoutCount}
 
-          log={log}
+            log={log}
 
-          shortId={shortId}
-          formatDCC={formatDCC}
+            shortId={shortId}
+            formatDCC={formatDCC}
 
-          startAll={startAll}
-          stopAll={stopAll}
-        />
-      </div>
-    </main>
+            startAll={startAll}
+            stopAll={stopAll}
+          />
+        </div>
+      </main>
+      <NetworkInfo onJoin={() => setView("tutorial")}/>
+    </>
   );
 }

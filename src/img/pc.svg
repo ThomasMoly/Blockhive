@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cdd9"/><stop offset="1" stop-color="#8a96a5"/></linearGradient>
+<linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4bfcc"/><stop offset="1" stop-color="#8793a2"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#52c7c4" stop-opacity="0.22"/><stop offset="1" stop-color="#52c7c4" stop-opacity="0"/></radialGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a2d"/><stop offset="1" stop-color="#04100f"/></linearGradient>
+</defs>
+<ellipse cx="120" cy="100" rx="115" ry="88" fill="url(#glow)"/>
+<ellipse cx="120" cy="177" rx="100" ry="9" fill="#52c7c4" opacity="0.18"/>
+<ellipse cx="120" cy="179" rx="100" ry="6" fill="#000" opacity="0.5"/>
+<polygon points="50,142 190,142 212,158 28,158" fill="url(#deck)" stroke="#dfe7f0" stroke-opacity="0.6"/>
+<polygon points="28,158 212,158 212,168 28,168" fill="#5d6876"/>
+<line x1="28" y1="158" x2="212" y2="158" stroke="#e6edf5" stroke-opacity="0.8"/>
+<g stroke="#5d6876" stroke-width="1.5">
+<line x1="60" y1="148" x2="172" y2="148"/><line x1="52" y1="153" x2="178" y2="153"/>
+</g>
+<circle cx="188" cy="150" r="5" fill="#6b7685"/>
+<polygon points="60,28 80,18 190,18 170,28" fill="#d3dce7" stroke="#e6edf5" stroke-opacity="0.7"/>
+<polygon points="170,28 190,18 190,118 170,128" fill="#6a7685"/>
+<rect x="60" y="28" width="110" height="100" rx="6" fill="url(#face)" stroke="#dfe7f0" stroke-opacity="0.7" stroke-width="1.5"/>
+<rect x="67" y="35" width="96" height="82" rx="3" fill="#0a0f14"/>
+<rect x="70" y="38" width="90" height="76" rx="2" fill="url(#scr)" stroke="#52c7c4" stroke-opacity="0.6"/>
+<g fill="#52c7c4" opacity="0.8">
+<rect x="78" y="48" width="44" height="3" rx="1.5"/><rect x="78" y="57" width="64" height="3" rx="1.5"/>
+<rect x="78" y="66" width="34" height="3" rx="1.5"/><rect x="78" y="75" width="56" height="3" rx="1.5"/>
+<rect x="78" y="84" width="40" height="3" rx="1.5"/><rect x="78" y="93" width="26" height="3" rx="1.5"/>
+</g>
+<circle cx="115" cy="122" r="2.5" fill="#5d6876"/>
+</svg>

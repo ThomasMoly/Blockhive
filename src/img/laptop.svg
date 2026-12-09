@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+<defs>
+<linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cdd9"/><stop offset="1" stop-color="#8a96a5"/></linearGradient>
+<linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4bfcc"/><stop offset="1" stop-color="#8793a2"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#52c7c4" stop-opacity="0.22"/><stop offset="1" stop-color="#52c7c4" stop-opacity="0"/></radialGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a2d"/><stop offset="1" stop-color="#04100f"/></linearGradient>
+</defs>
+<ellipse cx="120" cy="105" rx="115" ry="88" fill="url(#glow)"/>
+<ellipse cx="120" cy="170" rx="100" ry="9" fill="#52c7c4" opacity="0.18"/>
+<ellipse cx="120" cy="172" rx="100" ry="6" fill="#000" opacity="0.5"/>
+<rect x="52" y="30" width="136" height="94" rx="7" fill="url(#lid)" stroke="#dfe7f0" stroke-opacity="0.7" stroke-width="1.5"/>
+<rect x="59" y="37" width="122" height="80" rx="3" fill="#0a0f14"/>
+<rect x="62" y="40" width="116" height="74" rx="2" fill="url(#scr)" stroke="#52c7c4" stroke-opacity="0.6"/>
+<g fill="#52c7c4" opacity="0.8">
+<rect x="70" y="49" width="46" height="3" rx="1.5"/><rect x="70" y="58" width="78" height="3" rx="1.5"/>
+<rect x="70" y="67" width="56" height="3" rx="1.5"/><rect x="70" y="76" width="90" height="3" rx="1.5"/>
+<rect x="70" y="85" width="38" height="3" rx="1.5"/><rect x="70" y="94" width="68" height="3" rx="1.5"/>
+</g>
+<polygon points="40,126 200,126 226,156 14,156" fill="url(#deck)" stroke="#dfe7f0" stroke-opacity="0.6" stroke-width="1"/>
+<polygon points="14,156 226,156 226,164 14,164" fill="#5d6876"/>
+<line x1="14" y1="156" x2="226" y2="156" stroke="#e6edf5" stroke-opacity="0.8"/>
+<g stroke="#5d6876" stroke-width="1.5">
+<line x1="48" y1="133" x2="192" y2="133"/><line x1="42" y1="139" x2="198" y2="139"/>
+</g>
+<polygon points="102,146 138,146 141,152 99,152" fill="#6b7685"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+<defs>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3cdd9"/><stop offset="0.5" stop-color="#6e7a89"/><stop offset="1" stop-color="#a5b0be"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#52c7c4" stop-opacity="0.20"/><stop offset="1" stop-color="#52c7c4" stop-opacity="0"/></radialGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a2d"/><stop offset="1" stop-color="#04100f"/></linearGradient>
+</defs>
+<ellipse cx="120" cy="100" rx="95" ry="92" fill="url(#glow)"/>
+<ellipse cx="120" cy="193" rx="42" ry="5" fill="#000" opacity="0.5"/>
+<rect x="161" y="48" width="3" height="22" rx="1.5" fill="#8a96a5"/>
+<rect x="161" y="78" width="3" height="14" rx="1.5" fill="#8a96a5"/>
+<rect x="76" y="8" width="88" height="184" rx="18" fill="#10161c" stroke="url(#rim)" stroke-width="2.5"/>
+<rect x="81" y="13" width="78" height="174" rx="14" fill="url(#scr)" stroke="#52c7c4" stroke-opacity="0.5"/>
+<rect x="108" y="19" width="24" height="7" rx="3.5" fill="#05080b"/>
+<g fill="#52c7c4" opacity="0.8">
+<rect x="90" y="42" width="34" height="3" rx="1.5"/><rect x="90" y="52" width="58" height="3" rx="1.5"/>
+<rect x="90" y="62" width="42" height="3" rx="1.5"/><rect x="90" y="72" width="52" height="3" rx="1.5"/>
+<rect x="90" y="82" width="30" height="3" rx="1.5"/><rect x="90" y="92" width="56" height="3" rx="1.5"/>
+</g>
+<rect x="90" y="112" width="60" height="30" rx="6" fill="#52c7c4" opacity="0.12" stroke="#52c7c4" stroke-opacity="0.5"/>
+<rect x="105" y="177" width="30" height="3" rx="1.5" fill="#dfe7f0" opacity="0.7"/>
+</svg>
